@@ -1,0 +1,253 @@
+
+TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT TP. HỒ CHÍ MINH
+KHOA ĐIỆN - ĐIỆN TỬ
+BỘ MÔN KỸ THUẬT ĐIỆN TỬ - THÔNG TIN
+
+
+
+
+
+
+
+BÁO CÁO THỰC HÀNH
+BÀI 1: Thiết kế DashboardWeb điều khiển đèn
+Môn học: Thực tập Cơ sở và ứng dụng IoT
+Mã lớp học: ITFL416064_10
+Giảng viên hướng dẫn: ThS. Trịnh Quốc Thanh
+Sinh viên thực hiện: Đồng Gia Lượng
+Mã số sinh viên: 23161292
+Stt: 11
+Học kì II – Năm học 2025 – 2026
+
+
+
+
+Mục Lục
+Chương 1 Mục tiêu và tổng quan về giao diện	1
+1.1 Yêu cầu và mục tiêu	1
+1.2 Cấu trúc chức năng của giao diện	1
+1.2.1 Cấu trúc giao diện	2
+1.2.2 Tính năng điều khiển	3
+1.3 Các bước chuẩn bị và thực hiện	3
+Chương 2 Cơ sở lý thuyết	4
+2.1 Tổng quan về lập trình Front-end	4
+2.2 HTML	5
+2.2.1 Khái niệm và vai trò	5
+2.2.2 Thẻ meta và tối ưu hóa trình duyệt	5
+2.2.3 Thuộc tính data-* và id – Cầu nối HTML–JavaScript	5
+2.3 CSS	6
+2.3.1 Khái niệm và mô hình hộp	6
+2.3.2 Biến CSS toàn cục (:root)	6
+2.3.3 Flexbox và CSS Grid	6
+2.3.4 Responsive Design và Media Query	7
+2.3.5 Hiệu ứng CSS: transition và filter	7
+2.4 JavaScript	8
+2.4.1 Khái niệm và DOM Manipulation	8
+2.4.2 Sự kiện DOMContentLoaded và quản lý sự kiện	8
+2.4.3 Các phương thức mảng JavaScript	9
+2.4.4 Template Literal và Conditional (Ternary) Operator	9
+2.5 Google Fonts và tối ưu hóa tải tài nguyên	10
+2.6 Mô hình Single Source of Truth trong quản lý trạng thái	10
+Chương 3 Chi tiết quá trình xây dựng giao diện	11
+2.1 Tệp giao diện index.html	11
+2.1.1 Khai báo cấu trúc và nhúng tài nguyên bên ngoài	11
+2.1.2 Thuộc tính data và id  cầu nối giữa HTML và JavaScript	12
+2.2 Tệp logic script.js	12
+2.2.1 Sự kiện DOMContentLoaded và cấu trúc dữ liệu roomStates	12
+2.2.2 Hàm updateStats() – Đếm tổng số đèn đang bật	13
+2.2.3 Hàm render() – Vẽ lại giao diện bóng đèn	14
+2.2.4 Hàm toggleLight() – Thay đổi trạng thái một bóng đèn	15
+2.2.5 Chuyển phòng và điều khiển hàng loạt	16
+2.3 Tệp định dạng style.css	17
+2.3.1 Biến CSS toàn cục (:root)	17
+2.3.2 Bố cục Flexbox và Grid	17
+2.3.3 Trạng thái hiển thị qua class động	18
+2.3.4 Hiệu ứng chuyển đổi và thiết kế responsive	19
+Tài liệu tham khảo	20
+
+
+
+Danh sách hính ảnh
+Hình 1.2.1.1: Giao diện tiêu đề DashboardWeb	2
+Hình 1.2.1.2: Giao diện danh sách phòng DashboardWeb	2
+Hình 1.3.1: Các ảnh cần chuẩn bị	3
+Hình 1.3.2: Giao diện sau khi hoàn thành	4
+Hình 2.3.3.1: Ảnh chụp màn hình Devtools	7
+Hình 2.4.3.1: Sơ đồ luồng dữ liệu một chiều quản lý trạng thái	9
+
+	
+
+Chương 1 Mục tiêu và tổng quan về giao diện
+1.1 Yêu cầu và mục tiêu
+Giao diện ứng dụng web điều khiển đèn chiếu sáng được xây dựng dựa trên kiến trúc Front-end ba tầng: HTML đảm nhận cấu trúc bộ khung, CSS xử lý trình bày và bố cục, JavaScript thực thi toàn bộ logic tương tác. Ba tầng này hoạt động độc lập nhưng phối hợp chặt chẽ theo luồng dữ liệu một chiều: HTML cung cấp DOM tĩnh, CSS đặt quy tắc hiển thị, JS đọc và ghi lại DOM theo sự kiện người dùng.
+1.2 Cấu trúc chức năng của giao diện
+Việc tách biệt rõ ràng giữa cấu trúc, hiển thị và xử lý dữ liệu là yếu tố then chốt giúp giao diện vừa ổn định, vừa linh hoạt trước các thay đổi thực tế. Thay vì để HTML gánh vác cả logic nghiệp vụ – một cách làm dễ dẫn đến mã nguồn cồng kềnh và khó bảo trì – chúng ta áp dụng nguyên tắc HTML chỉ đóng vai trò khung chứa, trong khi mọi nội dung động được sinh ra tự động bằng JavaScript. Cùng với đó, CSS đảm nhận việc định hình bố cục và phản hồi trạng thái một cách tinh tế, còn toàn bộ dữ liệu hệ thống được quản lý tập trung theo mô hình single source of truth.
+HTML không giữ logic nghiệp vụ mà chỉ định hình khung chứa. Thay vì viết cứng từng thẻ bóng đèn, file index.html chỉ khai báo một vùng rỗng #lightsGrid – phần còn lại được JavaScript tự động sinh ra khi runtime. Cách tiếp cận này gọi là dynamic rendering, giúp cấu trúc HTML gọn nhẹ và dễ mở rộng khi thêm phòng hoặc thêm bóng đèn mà không cần sửa HTML.
+CSS kiểm soát cả bố cục (qua Grid và Flexbox) lẫn trạng thái hiển thị (qua class động). Bảng màu được giữ tối giản: xanh thương hiệu HCMUTE (#003366) và vàng ấm (#ffd43b) báo hiệu đèn đang sáng. Mọi hiệu ứng hover đều chỉ thay đổi màu nền, không áp dụng transform dịch chuyển hay phóng to – phù hợp với yêu cầu của giao diện giám sát kỹ thuật cần sự ổn định thị giác.
+Toàn bộ trạng thái hệ thống được lưu tập trung trong một đối tượng roomStates theo mô hình single source of truth. Mỗi thao tác của người dùng (bật/tắt đèn, chuyển phòng, bật/tắt toàn bộ) đều đi qua cùng một luồng: cập nhật dữ liệu trong roomStates → gọi updateStats() → gọi render(). Luồng này đảm bảo giao diện luôn phản ánh đúng trạng thái thực mà không bao giờ xảy ra sai lệch giữa dữ liệu và hiển thị.
+1.2.1 Cấu trúc giao diện
+Tiêu đề gồm tên trường và họ và tên mã số sinh viên của người thực hiện.
+
+Hình 1.2.1.1: Giao diện tiêu đề DashboardWeb
+Danh sách các phòng gồm 3 phòng học C302, C401, C203. Có thông kê số phòng trong danh sách, số thiết bị bóng đèn đang hoạt động ở tất cả các phòng.
+
+Hình 1.2.1.2: Giao diện danh sách phòng DashboardWeb
+Các phòng cụ thể gồm có tên phòng như hình bên dưới là C401,có thống kê badge các bóng đèn đang hoạt động, số thẻ bóng đèn có trong phòng hiện tại (3 bóng đèn) trong thẻ có hiện thị trạng thái bật tắt, các nút bấm ON/OFF
+1.2.2 Tính năng điều khiển
+Bật/tắt riêng lẻ từng bóng đèn bằng nút ON/OFF trên từng thẻ đèn.
+Bật hoặc tắt toàn bộ đèn trong phòng hiện tại bằng nút "BẬT HẾT"/"TẮT HẾT".
+Hiển thị badge trạng thái tổng quát của phòng: TẤT CẢ TẮT, TẤT CẢ BẬT hoặc ĐANG BẬT x/y.
+Cập nhật số lượng đèn đang bật trên toàn hệ thống (không cần tải lại trang).
+1.3 Các bước chuẩn bị và thực hiện
+Bước 1 – Chuẩn bị tài nguyên: Tạo thư mục dự án “light_switch”, chuẩn bị 3 file hình ảnh: logo-hcmute.jpg, light-off.png, light-on.png.
+
+Hình 1.3.1: Các ảnh cần chuẩn bị
+Bước 2 – Phác thảo bố cục: Phân chia trang thành Header, Sidebar trái (danh sách phòng + thống kê) và vùng điều khiển phải.
+Bước 3 – Viết khung HTML: Thiết lập cấu trúc DOM, liên kết font Google Fonts Plus Jakarta Sans, CSS và JS.
+Bước 4 – Thiết lập CSS: Định nghĩa biến màu (:root), bố cục Grid 2 cột, kiểu dáng thẻ đèn và nút công tắc.
+Bước 5 – Lập trình JS: Khai báo roomStates, viết các hàm updateStats(), render(), toggleLight() và gán sự kiện.
+Sao khi trải qua các bước trên từ quá trình chuẩn bị và lập trình thì giao diện hoàn chỉnh chia thành hai vùng. Header phía trên chứa logo HCMUTE và tên trường bên trái, thông tin sinh viên bên phải. Dashboard phía dưới gồm Sidebar (danh sách nút phòng C302, C401, C203 và bảng thống kê tổng đèn đang bật) và vùng điều khiển phải (tiêu đề phòng + badge trạng thái + lưới thẻ đèn). Mỗi thẻ đèn hiển thị ảnh bóng đèn – phát quầng vàng khi bật – kèm cặp nút ON/OFF dạng phẳng.
+
+Hình 1.3.2: Giao diện sau khi hoàn thành
+Chương 2 Cơ sở lý thuyết
+2.1 Tổng quan về lập trình Front-end
+Lập trình Front-end là quá trình xây dựng phần giao diện của một ứng dụng web mà người dùng trực tiếp nhìn thấy và tương tác. Toàn bộ nội dung hiển thị trên trình duyệt – từ văn bản, hình ảnh, nút bấm đến các hoạt ảnh chuyển động – đều là sản phẩm của ba công nghệ nền tảng: HTML, CSS và JavaScript. Ba công nghệ này không thay thế lẫn nhau mà phối hợp theo mô hình phân tầng rõ ràng: HTML cung cấp cấu trúc, CSS định hình ngoại hình, JavaScript xử lý hành vi.
+Trong dự án xây dựng hệ thống điều khiển chiếu sáng Smart Switch, kiến trúc ba tầng này được áp dụng đầy đủ: tệp index.html đảm nhận cấu trúc bộ khung, tệp style.css kiểm soát bố cục và mỹ thuật, tệp script.js thực thi toàn bộ logic tương tác bật/tắt đèn theo thời gian thực mà không cần tải lại trang.
+2.2 HTML
+2.2.1 Khái niệm và vai trò
+HTML (HyperText Markup Language) là ngôn ngữ đánh dấu tiêu chuẩn dùng để tạo cấu trúc cho các trang web. HTML sử dụng các thẻ (tags) để mô tả nội dung trang; mỗi thẻ gồm thẻ mở, nội dung và thẻ đóng theo cú pháp <tên-thẻ>nội dung</tên-thẻ>. Trình duyệt web đọc tài liệu HTML và xây dựng cây DOM (Document Object Model) – cấu trúc dữ liệu dạng cây phản ánh toàn bộ các thành phần trên trang – để hiển thị nội dung cho người dùng.
+Trong dự án này, HTML được thiết kế theo hướng "khung tĩnh tối giản": thay vì viết cứng từng thẻ bóng đèn vào tệp HTML, toàn bộ lưới đèn được sinh động (dynamic rendering) bởi JavaScript. Cách tiếp cận này giúp cấu trúc HTML ngắn gọn, dễ bảo trì và có khả năng mở rộng cao khi cần thêm phòng hoặc thêm thiết bị.
+2.2.2 Thẻ meta và tối ưu hóa trình duyệt
+Hai khai báo quan trọng trong phần <head> của dự án là <meta charset="UTF-8"> và <meta name="viewport" content="width=device-width, initial-scale=1.0">. Thẻ charset="UTF-8" chỉ định bảng mã ký tự Unicode, cho phép trình duyệt hiển thị chính xác các ký tự tiếng Việt có dấu. Thẻ viewport kích hoạt chế độ responsive: nếu thiếu khai báo này, trình duyệt di động sẽ co toàn bộ trang về kích thước desktop rồi thu nhỏ lại, gây khó đọc.
+2.2.3 Thuộc tính data-* và id – Cầu nối HTML–JavaScript
+Thuộc tính data-* (Custom Data Attribute) cho phép nhúng dữ liệu tùy chỉnh trực tiếp vào thẻ HTML mà không vi phạm tính hợp lệ của tài liệu. Trong dự án, mỗi nút phòng học mang thuộc tính data-room="C302" (hoặc C401, C203). JavaScript đọc giá trị này qua btn.getAttribute("data-room") để xác định phòng nào vừa được chọn mà không phụ thuộc vào văn bản hiển thị của nút – tránh lỗi nếu nhãn nút thay đổi sau này.
+Thuộc tính id tạo các điểm neo (anchor) để JavaScript thực hiện DOM Manipulation thông qua document.getElementById(). Là phương thức truy cập DOM nhanh nhất vì id phải là duy nhất trong toàn bộ tài liệu HTML. Các id quan trọng trong dự án bao gồm lightsGrid (vùng sinh đèn động), roomTitle (tên phòng), roomStatus (badge trạng thái) và totalActiveLights (bộ đếm đèn đang bật trên toàn hệ thống).
+2.3 CSS 
+2.3.1 Khái niệm và mô hình hộp
+CSS (Cascading Style Sheets) là ngôn ngữ mô tả cách các phần tử HTML được hiển thị trên màn hình. CSS hoạt động theo nguyên tắc "tầng" (cascade): nhiều quy tắc có thể áp dụng cho cùng một phần tử, và trình duyệt xác định quy tắc nào thắng dựa trên độ ưu tiên (specificity) và thứ tự khai báo. Toàn bộ phần tử HTML đều tuân theo mô hình hộp (Box Model) gồm bốn lớp: content (nội dung), padding (đệm trong), border (viền) và margin (lề ngoài).
+Trong dự án, khai báo box-sizing: border-box ở selector * đảm bảo kích thước phần tử được tính bao gồm cả padding và border, ngăn các phần tử tràn ra ngoài bố cục khi thêm khoảng đệm.
+2.3.2 Biến CSS toàn cục (:root)
+CSS Custom Properties (biến CSS) được khai báo trong selector :root có phạm vi toàn cục – mọi selector trong tệp đều có thể sử dụng qua hàm var(). Theo W3Schools, đây là kỹ thuật quản lý màu sắc tập trung: khi cần thay đổi màu chủ đạo (ví dụ màu xanh HCMUTE #003366), chỉ cần sửa một dòng tại :root thay vì tìm kiếm và sửa hàng chục vị trí trong tệp CSS.
+2.3.3 Flexbox và CSS Grid
+Flexbox (display: flex) là mô hình bố cục một chiều, cho phép phân bổ không gian và căn chỉnh các phần tử con theo hàng hoặc cột một cách linh hoạt. CSS Grid (display: grid) là mô hình bố cục hai chiều, cho phép xác định đồng thời hàng và cột trong một lưới tọa độ. Dự án sử dụng cả hai mô hình theo đúng ngữ cảnh:
+Flexbox: dùng cho Header (căn chỉnh logo và thông tin sinh viên về hai đầu), cụm nút ON/OFF (xếp cạnh nhau trong thẻ đèn).
+Grid: dùng cho Dashboard chính (phân chia Sidebar 240px và vùng điều khiển chiếm phần còn lại theo grid-template-columns: 240px 1fr) và lưới thẻ đèn (repeat(auto-fit, minmax(180px, 1fr)) tự co giãn theo bề rộng màn hình).
+
+Hình 2.3.3.1: Ảnh chụp màn hình Devtools
+2.3.4 Responsive Design và Media Query
+Responsive Design là nguyên tắc thiết kế web thích ứng với mọi kích thước màn hình từ điện thoại di động đến màn hình máy tính lớn. Theo W3Schools, @media (Media Query) cho phép áp dụng khối CSS riêng biệt chỉ khi điều kiện thiết bị thỏa mãn. Trong dự án, quy tắc @media (max-width: 768px) chuyển bố cục từ hai cột sang một cột xếp dọc khi người dùng truy cập bằng thiết bị di động có bề rộng màn hình nhỏ hơn 768px, đảm bảo giao diện không bị tràn hay co cụm.
+2.3.5 Hiệu ứng CSS: transition và filter
+Thuộc tính transition tạo hoạt ảnh chuyển đổi mượt mà giữa hai trạng thái CSS. Dự án dùng transition: background-color 0.2s cho các nút bấm để đổi màu nền nhẹ nhàng khi hover mà không áp dụng transform dịch chuyển hay phóng to – phù hợp với yêu cầu giao diện giám sát kỹ thuật cần sự ổn định thị giác.
+Hàm filter: drop-shadow() của CSS tạo bóng đổ theo đường viền thực của đối tượng (khác với box-shadow chỉ áp dụng cho hình hộp chữ nhật). Trong dự án, filter: drop-shadow(0 0 5px rgba(255, 212, 59, 0.5)) tạo hiệu ứng quầng sáng vàng bao quanh ảnh bóng đèn khi đèn đang bật, tăng tính trực quan cho người dùng.
+2.4 JavaScript 
+2.4.1 Khái niệm và DOM Manipulation
+JavaScript (JS) là ngôn ngữ lập trình thông dịch, chạy trực tiếp trên trình duyệt, cho phép tạo nội dung động và xử lý tương tác của người dùng mà không cần giao tiếp với máy chủ. JavaScript có thể thay đổi tất cả các phần tử HTML, thuộc tính HTML và kiểu CSS trên trang; có thể xóa các phần tử và thuộc tính HTML hiện có; đồng thời có thể thêm các phần tử và thuộc tính HTML mới. Tập hợp các thao tác này được gọi là DOM Manipulation.
+Trong dự án, toàn bộ giao diện bóng đèn được sinh ra hoàn toàn bởi JS thông qua thuộc tính innerHTML. Mỗi khi người dùng bật/tắt đèn hoặc chuyển phòng, hàm render() xóa toàn bộ nội dung lưới cũ và sinh lại HTML mới phản ánh trạng thái hiện tại – đây là mô hình Single Source of Truth (một nguồn dữ liệu duy nhất) phổ biến trong lập trình giao diện hiện đại.
+2.4.2 Sự kiện DOMContentLoaded và quản lý sự kiện
+Theo W3Schools, sự kiện DOMContentLoaded được kích hoạt ngay khi tài liệu HTML được phân tích xong, sớm hơn sự kiện load vốn phải chờ cả hình ảnh và stylesheet tải hoàn tất. Bao toàn bộ code trong document.addEventListener("DOMContentLoaded", ...) đảm bảo JavaScript không cố truy cập DOM trước khi cây phần tử sẵn sàng, tránh lỗi "Cannot read properties of null".
+Gán sự kiện thông qua thuộc tính onclick trực tiếp trên phần tử (inline event handler) là cách đơn giản nhất theo W3Schools. Dự án sử dụng cách tiếp cận này cho các nút phòng học và nút BẬT HẾT/TẮT HẾT. Đối với các nút ON/OFF bên trong lưới đèn – vốn được sinh động sau mỗi lần render – việc gán lại sự kiện onclick ngay sau khi cập nhật innerHTML là bắt buộc vì các phần tử DOM cũ cùng sự kiện của chúng đã bị xóa.
+2.4.3 Các phương thức mảng JavaScript
+JavaScript cung cấp nhiều phương thức mảng hàm bậc cao (higher-order array methods) cho phép xử lý dữ liệu ngắn gọn và biểu cảm. Dự án sử dụng ba phương thức quan trọng được mô tả đầy đủ tại W3Schools:
+filter(callback): trả về mảng mới chứa các phần tử thỏa điều kiện callback. Dự án dùng filter(state => state) để lọc các đèn có trạng thái true (đang bật), sau đó đọc .length để đếm số đèn bật.
+map(callback): biến đổi từng phần tử thành giá trị mới theo callback, trả về mảng mới cùng độ dài. Dự án dùng để chuyển từng giá trị Boolean thành một chuỗi HTML của thẻ đèn tương ứng.
+fill(value): ghi đè tất cả phần tử trong mảng bằng cùng một giá trị chỉ trong một lời gọi. Dự án dùng roomStates[currentRoom].fill(true/false) để bật hoặc tắt toàn bộ đèn trong phòng đang chọn.
+
+Hình 2.4.3.1: Sơ đồ luồng dữ liệu một chiều quản lý trạng thái
+2.4.4 Template Literal và Conditional (Ternary) Operator
+Template Literal (chuỗi mẫu) sử dụng dấu backtick (`) thay cho dấu nháy đơn hoặc nháy đôi, cho phép nhúng biểu thức JavaScript trực tiếp vào chuỗi qua cú pháp ${...}. Đây là cách thay thế toán tử nối chuỗi + vừa dài vừa khó đọc. Trong dự án, Template Literal được dùng để sinh toàn bộ HTML của một thẻ đèn từ dữ liệu trạng thái.
+Toán tử điều kiện rút gọn (Ternary Operator) có cú pháp điều kiện ? giá_trị_đúng : giá_trị_sai. Đây là cách viết ngắn gọn của câu lệnh if-else, thường kết hợp với Template Literal để chọn class CSS hoặc tên file ảnh dựa trên trạng thái đèn: active ? "light-on.png" : "light-off.png".
+2.5 Google Fonts và tối ưu hóa tải tài nguyên
+Google Fonts là dịch vụ phông chữ miễn phí của Google, cung cấp hơn 1.500 bộ phông chữ mã nguồn mở có thể nhúng vào trang web thông qua thẻ <link> trong phần <head>. Dự án sử dụng phông chữ Plus Jakarta Sans – một typeface hiện đại, tỉ lệ cân đối tốt, hỗ trợ đầy đủ tiếng Việt với các trọng lượng từ 400 (regular) đến 800 (extrabold).
+Hai thẻ <link rel="preconnect"> trỏ đến fonts.googleapis.com và fonts.gstatic.com thiết lập kết nối TCP sớm đến máy chủ Google Fonts trước khi trình duyệt thực sự tải tệp CSS phông chữ. Theo W3Schools, kỹ thuật "preconnect" giúp rút ngắn đáng kể độ trễ hiển thị phông chữ vì quá trình bắt tay (handshake) DNS, TCP và TLS đã hoàn thành từ trước.
+Tệp script.js được đặt cuối thẻ <body> thay vì trong <head>. Đây là thực hành tốt nhất (best practice) theo W3Schools: khi trình duyệt gặp thẻ <script> trong <head>, nó dừng phân tích HTML để tải và thực thi JavaScript, gây hiện tượng trang trắng. Đặt script cuối body đảm bảo toàn bộ DOM đã được dựng xong trước khi JavaScript chạy.
+2.6 Mô hình Single Source of Truth trong quản lý trạng thái
+Single Source of Truth (SSOT – Nguồn dữ liệu duy nhất) là nguyên tắc thiết kế phần mềm trong đó mọi dữ liệu của hệ thống chỉ được lưu trữ tại một vị trí duy nhất; tất cả các phần khác của hệ thống đọc từ nguồn đó thay vì lưu bản sao riêng. Nguyên tắc này là nền tảng của các thư viện quản lý trạng thái hiện đại như Redux (React) hay Vuex (Vue.js).
+Trong dự án, đối tượng roomStates đóng vai trò nguồn dữ liệu duy nhất cho toàn bộ ứng dụng. Mọi thao tác của người dùng (bật/tắt đèn, chuyển phòng, bật/tắt hàng loạt) đều đi qua cùng một luồng: cập nhật roomStates → gọi updateStats() → gọi render(). Luồng một chiều này đảm bảo giao diện luôn phản ánh chính xác trạng thái thực mà không bao giờ xảy ra mâu thuẫn giữa dữ liệu và hiển thị – sự cố phổ biến khi mỗi phần tử giao diện tự quản lý trạng thái riêng của mình.
+Chương 3 Chi tiết quá trình xây dựng giao diện
+2.1 Tệp giao diện index.html
+2.1.1 Khai báo cấu trúc và nhúng tài nguyên bên ngoài
+Phần <head> thiết lập các siêu dữ liệu cần thiết trước khi trình duyệt hiển thị bất kỳ nội dung nào. Thẻ <meta charset="UTF-8"> chỉ định bảng mã ký tự UTF-8 để trình duyệt hiển thị đúng tiếng Việt có dấu. Thẻ <meta name="viewport" content="width=device-width, initial-scale=1.0"> kích hoạt chế độ responsive – không có khai báo này, trình duyệt di động sẽ co toàn bộ trang về kích thước desktop rồi thu nhỏ lại, gây khó đọc.
+Hai thẻ <link rel="preconnect"> đối với fonts.googleapis.com và fonts.gstatic.com thiết lập kết nối TCP sớm đến máy chủ Google Fonts, giảm độ trễ tải font. File script.js được đặt cuối <body> thay vì trong <head> để đảm bảo toàn bộ DOM đã được phân tích trước khi JavaScript thực thi – tránh lỗi không tìm thấy phần tử khi JS cố đọc DOM.
+2.1.2 Thuộc tính data và id  cầu nối giữa HTML và JavaScript
+Với thuộc tính data-* (Custom Data Attribute) cho phép lưu thông tin tùy chỉnh trực tiếp trên thẻ HTML mà không vi phạm tính hợp lệ của tài liệu. Trong giao diện, mỗi nút phòng học mang thuộc tính data-room="C302", data-room="C401", data-room="C203". JavaScript đọc giá trị này qua btn.getAttribute("data-room") để xác định phòng nào vừa được chọn mà không cần dùng text của nút – tránh lỗi nếu tên hiển thị thay đổi.
+Các thuộc tính id như lightsGrid, roomTitle, roomStatus, totalActiveLights đóng vai trò điểm neo (anchor) để JavaScript thực hiện DOM Manipulation. Theo document.getElementById() là phương thức nhanh nhất để truy cập một phần tử DOM bởi id phải là duy nhất trong toàn bộ tài liệu HTML.
+2.2 Tệp logic script.js
+2.2.1 Sự kiện DOMContentLoaded và cấu trúc dữ liệu roomStates
+ DOMContentLoaded kích hoạt ngay khi HTML được phân tích xong – sớm hơn sự kiện load vốn phải chờ cả hình ảnh và stylesheet. Bao toàn bộ code trong sự kiện này đảm bảo JavaScript không thực thi trước khi DOM sẵn sàng.
+Đối tượng roomStates là cấu trúc dữ liệu trung tâm của ứng dụng. Mỗi khóa là mã phòng, giá trị là mảng Boolean biểu diễn trạng thái từng bóng đèn (true = đang bật, false = đang tắt). Dùng mảng Boolean thay vì các biến rời rạc giúp dễ dàng áp dụng các phương thức mảng như filter(), map(), fill() – tất cả được giải thích tại W3Schools JavaScript Array Methods.
+2.2.2 Hàm updateStats() – Đếm tổng số đèn đang bật
+Hàm này duyệt qua toàn bộ roomStates, tổng hợp số lượng đèn có trạng thái true từ tất cả các phòng rồi cập nhật lên màn hình.
+ Array.filter() trả về một mảng mới chứa các phần tử thỏa điều kiện callback. Ở đây filter(state => state) lọc ra các phần tử có giá trị truthy (tức là true). Thuộc tính .length của mảng kết quả cho biết số lượng đèn đang bật trong phòng đó. Vòng lặp for...in duyệt qua tất cả khóa của đối tượng roomStates – cách viết gọn thay cho việc liệt kê từng phòng. Cuối cùng, .textContent cập nhật nội dung văn bản của phần tử DOM mà không kèm HTML – an toàn hơn innerHTML.
+2.2.3 Hàm render() – Vẽ lại giao diện bóng đèn
+Đây là hàm trung tâm của ứng dụng, chịu trách nhiệm đồng bộ giao diện với trạng thái dữ liệu hiện tại. Mỗi lần được gọi, hàm sinh lại toàn bộ HTML bên trong lightsGrid và cập nhật badge trạng thái phòng.
+Array.map() biến đổi từng phần tử của mảng thành một giá trị mới theo hàm callback, trả về mảng mới cùng độ dài. Ở đây mỗi phần tử Boolean được chuyển thành một chuỗi HTML. Phương thức .join('') ghép tất cả chuỗi trong mảng thành một chuỗi duy nhất (không có ký tự phân cách) trước khi gán vào innerHTML. Template Literal (dấu backtick) cho phép nhúng biểu thức JavaScript trực tiếp vào chuỗi qua cú pháp ${...}, thay thế toán tử nối chuỗi + rườm rà. Điều kiện ternary active ? 'active' : '' chọn class CSS tương ứng với trạng thái đèn – cách viết ngắn gọn được W3Schools gọi là Conditional (Ternary) Operator.
+Sau khi gán innerHTML, toàn bộ nút ON/OFF vừa được tạo ra là các phần tử mới – sự kiện cũ không còn tồn tại. Vì vậy, hàm render() phải gán lại sự kiện click ngay sau:
+QuerySelectorAll() trả về NodeList gồm tất cả phần tử khớp với CSS selector. forEach() duyệt qua từng phần tử để gán sự kiện. btn.dataset.idx đọc giá trị của thuộc tính data-idx – W3Schools gọi đây là HTML DOM Dataset Property, cho phép truyền dữ liệu từ HTML sang JavaScript mà không cần tìm kiếm theo vị trí trong mảng.
+2.2.4 Hàm toggleLight() – Thay đổi trạng thái một bóng đèn
+Hàm này nhận chỉ số đèn (idx) và trạng thái mới (true hoặc false) làm tham số. Dòng roomStates[currentRoom][idx] = state cập nhật trực tiếp phần tử tại vị trí idx của mảng phòng hiện tại. Sau đó gọi lần lượt updateStats() và render() để đảm bảo cả thống kê lẫn giao diện đều phản ánh thay đổi vừa thực hiện.
+2.2.5 Chuyển phòng và điều khiển hàng loạt
+Khi người dùng chọn phòng mới, logic gồm 3 bước: xóa class active khỏi tất cả nút bằng classList.remove(), thêm class active vào nút vừa nhấn bằng classList.add(), sau đó gán giá trị mới cho currentRoom và gọi render(). ClassList là thuộc tính DOM cho phép thêm, xóa, toggle class CSS mà không cần xử lý chuỗi thủ công.
+Phương thức Array.fill(value) của W3Schools ghi đè tất cả phần tử trong mảng bằng cùng một giá trị chỉ trong một lần gọi. Đây là cách ngắn gọn nhất để đặt toàn bộ đèn sang true (bật hết) hoặc false (tắt hết) mà không cần vòng lặp.
+2.3 Tệp định dạng style.css
+2.3.1 Biến CSS toàn cục (:root)
+CSS Custom Properties (biến CSS) được khai báo trong selector :root có phạm vi toàn cục – mọi selector trong file đều có thể sử dụng qua hàm var(). Lợi ích: khi cần thay màu chủ đạo (ví dụ thay màu xanh HCMUTE), chỉ cần sửa đúng một dòng tại :root thay vì tìm kiếm và sửa từng nơi trong file.
+2.3.2 Bố cục Flexbox và Grid
+ Flexbox (display: flex) bố cục theo một chiều (hàng hoặc cột), còn CSS Grid (display: grid) bố cục hai chiều đồng thời. Dự án dùng cả hai theo từng ngữ cảnh:
+Flexbox dùng cho Header (logo và thông tin sinh viên nằm hai đầu) và các cụm nút nhỏ (ON/OFF cạnh nhau).
+Grid dùng cho Dashboard (Sidebar và vùng điều khiển là 2 cột) và lưới thẻ đèn.
+Công thức repeat(auto-fit, minmax(180px, 1fr)) "tạo số cột tự động, mỗi cột rộng tối thiểu 180px và tối đa chia đều phần còn lại". Nhờ đó lưới đèn tự điều chỉnh từ 1 đến 3 cột tùy bề rộng màn hình mà không cần thêm Media Query.
+2.3.3 Trạng thái hiển thị qua class động
+CSS không đọc được trạng thái JavaScript, nhưng có thể phản ứng với class HTML. JavaScript gán/xóa class active để CSS áp dụng quy tắc tương ứng – đây là kỹ thuật State-Based Styling phổ biến trong Front-end.
+ Filter: drop-shadow() tạo bóng đổ theo hình dạng thực tế của ảnh (kể cả phần trong suốt), khác với box-shadow chỉ tạo bóng theo hình chữ nhật của thẻ. Điều này cho phép quầng sáng vàng bao quanh đúng hình bóng đèn thay vì bao quanh cả hộp chứa ảnh.
+2.3.4 Hiệu ứng chuyển đổi và thiết kế responsive
+Thuộc tính transition tạo hiệu ứng chuyển màu mượt mà trong 0.2 giây khi người dùng hover vào nút – không áp dụng transform dịch chuyển để giữ giao diện ổn định. Media Query @media (max-width: 768px) phát hiện màn hình hẹp hơn 768px (điện thoại di động) và chuyển bố cục Dashboard từ 2 cột sang 1 cột xếp dọc, giúp giao diện sử dụng được trên mọi thiết bị.
+
+
+Tài liệu tham khảo
+H. H. Huỳnh, Q. P. Trương, và D. T. Đỗ, Giáo trình Thực hành cơ sở và Ứng dụng IoTs. TP. Hồ Chí Minh: Nhà xuất bản Đại học Quốc gia Thành phố Hồ Chí Minh, 2022.
+W3Schools Online Web Tutorials – HTML Tutorial. W3Schools. Truy cập ngày 28/05/2026. https://www.w3schools.com/html/
+W3Schools – CSS Custom Properties (Variables). Truy cập ngày 28/05/2026. https://www.w3schools.com/css/css3_variables.asp
+W3Schools – CSS Flexbox. Truy cập ngày 29/05/2026. https://www.w3schools.com/css/css3_flexbox.asp
+W3Schools – JavaScript Array Methods (filter, map, fill). Truy cập ngày 03/06/2026. https://www.w3schools.com/js/js_array_methods.asp
+W3Schools – JavaScript HTML DOM. Truy cập ngày 04/06/2026. https://www.w3schools.com/js/js_htmldom.asp
+
+
+
+--- TABLE ---
+<meta charset="UTF-8">     <meta name="viewport" content="width=device-width, initial-scale=1.0">     <title>Bài 1 Giao Diện Điều Khiển Đèn</title>     <link rel="preconnect" href="https://fonts.googleapis.com">     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">     <link rel="stylesheet" href="style.css">
+
+--- TABLE ---
+<button class="room-btn active" data-room="C302">PHÒNG C302</button> <button class="room-btn" data-room="C401">PHÒNG C401</button> <button class="room-btn" data-room="C203">PHÒNG C203</button>
+
+--- TABLE ---
+<div class="lights-grid" id="lightsGrid"></div> <h2 class="current-room-title" id="roomTitle">PHÒNG C302</h2> <span class="room-status-badge" id="roomStatus">TẤT CẢ TẮT</span> <span class="stat-val" id="totalActiveLights">0</span>
+
+--- TABLE ---
+document.addEventListener("DOMContentLoaded", () => {     const roomStates = {         "C302": [false, false],         "C401": [false, false, false],         "C203": [false, false]     };     let currentRoom = "C302"; });
+
+--- TABLE ---
+function updateStats() {     let activeCount = 0;     for (let r in roomStates) {         activeCount += roomStates[r].filter(state => state).length; }     totalActiveLights.textContent = activeCount; }
+
+--- TABLE ---
+unction render() {     roomTitle.textContent = `PHÒNG ${currentRoom}`;     const lights = roomStates[currentRoom];     const activeCount = lights.filter(s => s).length;     if (activeCount === 0) {         roomStatus.textContent = "TẤT CẢ TẮT";         roomStatus.className = "room-status-badge all-off";     } else if (activeCount === lights.length) {         roomStatus.textContent = "TẤT CẢ BẬT";         roomStatus.className = "room-status-badge all-on";     } else {         roomStatus.textContent = `ĐANG BẬT ${activeCount}/${lights.length}`;         roomStatus.className = "room-status-badge partial-on";     }
+
+--- TABLE ---
+lightsGrid.querySelectorAll(".btn-on").forEach(btn => {     btn.onclick = () => toggleLight(parseInt(btn.dataset.idx), true); }); lightsGrid.querySelectorAll(".btn-off").forEach(btn => {     btn.onclick = () => toggleLight(parseInt(btn.dataset.idx), false); });
+
+--- TABLE ---
+function toggleLight(idx, state) {     roomStates[currentRoom][idx] = state;     updateStats();     render();}
+
+--- TABLE ---
+document.querySelectorAll(".room-btn").forEach(btn => {     btn.onclick = () => {         document.querySelectorAll(".room-btn").forEach(b => b.classList.remove("active"));         btn.classList.add("active");         currentRoom = btn.getAttribute("data-room");         render();     }; }); document.getElementById("btnOnAll").onclick = () => {     roomStates[currentRoom].fill(true);     updateStats(); render(); }; document.getElementById("btnOffAll").onclick = () => {     roomStates[currentRoom].fill(false);     updateStats(); render();};
+
+--- TABLE ---
+:root {     --primary:   #003366;  /* Xanh HCMUTE */     --text-main: #333333;  /* Chữ chính */     --text-muted:#666666;  /* Chữ phụ */     --border:    #dddddd;  /* Viền phân cách */     --bg-body:   #f4f5f7;  /* Nền trang */}
+
+--- TABLE ---
+.logo-container {     display: flex;     justify-content: space-between;     align-items: center; } .dashboard-grid {     display: grid;     grid-template-columns: 220px 1fr;     gap: 20px; } .lights-grid {     display: grid;     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));     gap: 16px;}
+
+--- TABLE ---
+.light-card { background: #f8f9fa; border: 1px solid var(--border); } .light-card.active { background: #fff; border-color: #ffd43b; } .light-status-dot        { background: #adb5bd; }   .light-status-dot.active { background: #ffd43b; }  .light-img      { opacity: 0.3; }                   .light-img.glow { opacity: 1;                           filter: drop-shadow(0 0 5px rgba(255,212,59,0.5)); }
+
+--- TABLE ---
+.action-btn {     transition: background-color 0.2s; } @media (max-width: 768px) {     .dashboard-grid { grid-template-columns: 1fr; }     .logo-container  { flex-direction: column; }}

@@ -1,0 +1,293 @@
+BỘ GIÁO DỤC VÀ ĐÀO TẠO
+TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT TP. HỒ CHÍ MINH
+KHOA ĐIỆN – ĐIỆN TỬ
+------------------- * -------------------
+BÁO CÁO THỰC TẬP
+CƠ SỞ VÀ ỨNG DỤNG IoT
+ĐỀ TÀI:
+THIẾT KẾ VÀ LẬP TRÌNH GIAO DIỆN GIÁM SÁT & ĐIỀU KHIỂN HỆ THỐNG IoT SỬ DỤNG QT DESIGNER VÀ PYTHON
+Giảng viên hướng dẫn: ThS. Trịnh Quốc Thanh
+Sinh viên thực hiện:  Đồng Gia Lượng
+Mã số sinh viên:      23161292
+Lớp chuyên ngành:     Kỹ thuật máy tính / IoT
+Thành phố Hồ Chí Minh, Tháng 6 Năm 2026
+
+MỤC LỤC BÁO CÁO
+LỜI NÓI ĐẦU ......................................................................................................................................... 3
+CHƯƠNG 1. CÁC CÔNG CỤ VÀ THƯ VIỆN CẦN THIẾT .................................................................. 4
+   1.1 Ngôn ngữ lập trình Python ............................................................................................................. 4
+   1.2 Công cụ thiết kế giao diện Qt Designer ........................................................................................... 4
+   1.3 Trình biên soạn mã nguồn Visual Studio Code ............................................................................... 5
+CHƯƠNG 2. THIẾT KẾ GIAO DIỆN HỆ THỐNG TRÊN QT DESIGNER ............................................. 6
+   2.1 Tổng quan các khu vực làm việc của Qt Designer ............................................................................ 6
+   2.2 Thiết kế các đối tượng giao diện hệ thống giám sát và điều khiển ..................................................... 7
+   2.3 Tạo và liên kết tệp tài nguyên hình ảnh (.qrc) ................................................................................ 9
+   2.4 Biên dịch file giao diện (.ui) và file tài nguyên (.qrc) sang Python ..................................................... 10
+CHƯƠNG 3. XÂY DỰNG MÃ NGUỒN VÀ LẬP TRÌNH CHỨC NĂNG HỆ THỐNG ............................ 12
+   3.1 Cấu trúc mã nguồn chính main.py ................................................................................................. 12
+   3.2 Lập trình logic điều khiển thiết bị (Đèn, Quạt, TV) ....................................................................... 14
+   3.3 Lập trình giả lập cảm biến và hiển thị biểu đồ thời gian thực ......................................................... 17
+   3.4 Cải tiến bố cục giao diện và trải nghiệm người dùng ....................................................................... 19
+
+LỜI NÓI ĐẦU
+Trong kỷ nguyên Cách mạng Công nghiệp 4.0, Internet Vạn Vật (IoT - Internet of Things) đã và đang trở thành công nghệ then chốt, thay đổi hoàn toàn cách con người tương tác với thiết bị và môi trường xung quanh. Việc giám sát và điều khiển các thiết bị điện cũng như thu thập dữ liệu môi trường (nhiệt độ, độ ẩm, ánh sáng) theo thời gian thực đóng vai trò đặc biệt quan trọng trong các mô hình Nhà thông minh (Smart Home) và Nhà máy thông minh (Smart Factory).
+Giao diện người dùng (GUI - Graphical User Interface) là cầu nối trực quan giúp người vận hành dễ dàng theo dõi trạng thái hệ thống mà không cần thao tác trực tiếp với phần cứng hay các dòng lệnh phức tạp. Với mục tiêu xây dựng một ứng dụng giám sát và điều khiển trực quan, báo cáo này trình bày chi tiết quá trình thiết kế giao diện bằng Qt Designer và lập trình logic điều khiển bằng ngôn ngữ Python kết hợp với thư viện PyQt5 và Matplotlib.
+Báo cáo được biên soạn với cấu trúc rõ ràng, tích hợp các hình ảnh hướng dẫn thực hành chi tiết tại từng bước cụ thể. Tài liệu này hy vọng sẽ là nguồn tham khảo hữu ích cho các bạn sinh viên lớp sau trong việc làm quen với lập trình giao diện PyQt5, cách quản lý tài nguyên ảnh động bằng QMovie, và cách nhúng các biểu đồ thời gian thực trực tiếp vào ứng dụng Desktop.
+
+CHƯƠNG 1. CÁC CÔNG CỤ VÀ THƯ VIỆN CẦN THIẾT
+Để xây dựng và chạy ứng dụng giám sát điều khiển IoT trên môi trường máy tính cá nhân, hệ thống cần được trang bị các phần mềm nền tảng và thư viện liên quan dưới đây.
+1.1 Ngôn ngữ lập trình Python
+Python là ngôn ngữ lập trình bậc cao, mã nguồn mở, có cú pháp rõ ràng, dễ học và dễ đọc. Python sở hữu hệ sinh thái thư viện vô cùng phong phú, đặc biệt phù hợp cho các ứng dụng IoT, xử lý dữ liệu và phát triển giao diện đồ họa nhanh chóng.
+Phiên bản khuyến nghị: Python 3.12.x hoặc các phiên bản 3.10, 3.11 ổn định trên hệ điều hành Windows. Hạn chế sử dụng các bản alpha/beta quá mới nhằm tránh xung đột thư viện.
+Thư viện PyQt5: Bộ công cụ giúp liên kết Python với framework đồ họa Qt, cung cấp đầy đủ các thành phần giao diện như nút bấm, nhãn ảnh, thanh trạng thái, và trình quản lý sự kiện.
+Thư viện Matplotlib: Thư viện vẽ đồ thị mạnh mẽ, hỗ trợ tạo biểu đồ đường (line plot) động để mô phỏng sự biến thiên của nhiệt độ, độ ẩm và cường độ ánh sáng.
+Lệnh cài đặt các thư viện cần thiết thông qua trình quản lý gói pip:
+pip install PyQt5 matplotlib
+pip install pypdf python-docx  # Các thư viện hỗ trợ đọc và xuất văn bản
+--- [BẮT ĐẦU KHUNG HÌNH ẢNH: Hình 1] ---
+-> HƯỚNG DẪN CHỤP ẢNH: Chụp ảnh màn hình giao diện tải trình cài đặt Python trên trang chủ python.org hoặc khi chạy lệnh kiểm tra phiên bản python --version trong cmd.
+--- [KẾT THÚC KHUNG HÌNH ẢNH: Hình 1] ---
+1.2 Công cụ thiết kế giao diện Qt Designer
+Qt Designer là công cụ trực quan đi kèm với bộ framework Qt, cho phép thiết kế giao diện người dùng đồ họa bằng phương pháp kéo-thả (drag-and-drop) các thành phần widget mà không cần viết code tay. Kết quả của quá trình thiết kế là một tệp định dạng XML với phần mở rộng `.ui`.
+Ưu điểm: Tiết kiệm tối đa thời gian dàn trang, căn chỉnh khoảng cách, thiết kế bảng màu và định dạng phông chữ.
+Tính năng nổi bật: Hỗ trợ Resource Browser để nhúng hình ảnh, tích hợp StyleSheet giống như CSS để tùy biến giao diện hiện đại, bóng bẩy.
+Đường dẫn tải xuống bản độc lập cho Windows: https://build-system.fman.io/qt-designer-download
+--- [BẮT ĐẦU KHUNG HÌNH ẢNH: Hình 2] ---
+-> HƯỚNG DẪN CHỤP ẢNH: Chụp ảnh giao diện trang web tải xuống công cụ Qt Designer (fman build system) hoặc giao diện tiến trình cài đặt phần mềm.
+--- [KẾT THÚC KHUNG HÌNH ẢNH: Hình 2] ---
+1.3 Trình biên soạn mã nguồn Visual Studio Code
+Visual Studio Code (VS Code) là trình soạn thảo mã nguồn gọn nhẹ, mạnh mẽ, được phát triển bởi Microsoft. VS Code hỗ trợ đắc lực cho lập trình viên nhờ hệ thống Extension đa dạng.
+Extension cần thiết: Cài đặt tiện ích 'Python' của Microsoft để được hỗ trợ gợi ý code (IntelliSense), kiểm tra lỗi cú pháp (Linting) và chạy gỡ lỗi (Debugging) trực quan.
+Tích hợp Terminal: Giúp thực thi trực tiếp các dòng lệnh biên dịch giao diện (`pyuic5`, `pyrcc5`) ngay trong cửa sổ làm việc mà không cần mở CMD độc lập.
+--- [BẮT ĐẦU KHUNG HÌNH ẢNH: Hình 3] ---
+-> HƯỚNG DẪN CHỤP ẢNH: Chụp ảnh màn hình cửa sổ VS Code, mở phần quản lý Extensions (Ctrl+Shift+X) và hiển thị tiện ích mở rộng Python của Microsoft đã được cài đặt thành công.
+--- [KẾT THÚC KHUNG HÌNH ẢNH: Hình 3] ---
+
+CHƯƠNG 2. THIẾT KẾ GIAO DIỆN HỆ THỐNG TRÊN QT DESIGNER
+Giao diện giám sát và điều khiển được thiết kế trực quan trên Qt Designer với bố cục gồm tiêu đề, thông tin sinh viên, khu vực điều khiển thiết bị, khung hiển thị thông số và biểu đồ.
+2.1 Tổng quan các khu vực làm việc của Qt Designer
+Khi khởi động phần mềm Qt Designer, người dùng chọn tạo mới một biểu mẫu dạng 'Main Window' (Cửa sổ chính). Giao diện thiết kế được chia thành 4 khu vực chức năng chính:
+Widget Box (Vùng 1 - Bên trái): Chứa danh sách các thành phần giao diện được phân nhóm rõ ràng: Layouts (sắp xếp), Buttons (nút bấm), Display Widgets (nhãn hiển thị chữ/hình ảnh), Input Widgets (ô nhập liệu).
+MainWindow (Vùng 2 - Ở giữa): Khu vực thiết kế chính. Người dùng kéo các widget từ Vùng 1 thả vào đây để xây dựng bố cục trực quan.
+Object Inspector (Vùng 3 - Phía trên bên phải): Hiển thị cấu trúc phân cấp cây đối tượng của giao diện. Gồm cột tên đối tượng (Object) và cột lớp tương ứng (Class, ví dụ: QLabel, QPushButton).
+Property Editor (Vùng 4 - Phía dưới bên phải): Cho phép chỉnh sửa chi tiết các thuộc tính của widget đang được chọn như kích thước (geometry), phông chữ (font), màu sắc và khung viền (styleSheet).
+--- [BẮT ĐẦU KHUNG HÌNH ẢNH: Hình 4] ---
+-> HƯỚNG DẪN CHỤP ẢNH: Chụp ảnh màn hình giao diện làm việc của Qt Designer khi vừa mở và chọn tạo mới MainWindow, đánh dấu rõ 4 phân vùng chính (Widget Box, MainWindow, Object Inspector, Property Editor).
+--- [KẾT THÚC KHUNG HÌNH ẢNH: Hình 4] ---
+2.2 Thiết kế các đối tượng giao diện hệ thống giám sát và điều khiển
+Ứng dụng thực tế của chúng ta có tên file giao diện thiết kế gốc là `QT_IOT1.ui`. Tiến hành kéo thả và thiết lập các widget cụ thể như sau:
+2.2.1 Khu vực Header và Thông tin sinh viên
+Nhãn Logo trường học (đặt tên đối tượng là `logo`): Sử dụng widget QLabel, căn chỉnh kích thước, đặt thuộc tính stylesheet chứa đường dẫn ảnh logo trường học: `image: url(:/image/logo_ute.png);`. Bật thuộc tính `scaledContents` thành `True` để ảnh logo tự động co giãn vừa vặn với kích thước nhãn.
+Tiêu đề trường (đặt tên là `tieude_2`): Thiết lập nội dung văn bản là 'TRƯỜNG ĐẠI HỌC CÔNG NGHỆ KỸ THUẬT TP. HỒ CHÍ MINH'. Định dạng phông chữ Times New Roman, cỡ chữ 15pt, in đậm, màu xanh chủ đạo.
+Tiêu đề ứng dụng (đặt tên là `tieude`): Hiển thị dòng chữ 'Điều Khiển Thiết Bị' bằng QLabel, cỡ chữ 18pt in đậm.
+Thông tin sinh viên: Đặt trong một `verticalLayoutWidget` chứa hai QLabel: `ten` (hiển thị 'Đồng Gia Lượng') và `mssv` (hiển thị '23161292'). Thiết lập viền hộp bao quanh bằng StyleSheet cho đẹp mắt.
+2.2.2 Khung Điều khiển Đèn (Lamp Control)
+Khu vực này bao gồm một nhãn hình ảnh biểu diễn trạng thái bóng đèn và cụm nút bấm điều khiển:
+Nhãn Đèn (tên đối tượng là `den`): Dùng QLabel, đặt ảnh mặc định ban đầu là đèn tắt (`:/image/dentat.png`).
+Nút bấm ON (`bt_on`) và OFF (`bt_off`): Nằm ngang nhau trong một `horizontalLayoutWidget`. Khi thiết kế, ta chỉ đặt phông chữ in đậm để chuẩn bị cho việc định dạng màu sắc động sau này trong mã nguồn Python.
+2.2.3 Khung Điều khiển Quạt (Fan Control)
+Nhãn Quạt (tên đối tượng là `fan`): Sử dụng một QLabel lớn để hiển thị ảnh động hoạt động của quạt. Ảnh mặc định trỏ tới tệp ảnh động `:/image/fan2r.gif`.
+Nút bấm ON (`bt_on_1`) và OFF (`bt_off_1`): Nằm trong `horizontalLayoutWidget_2` để bật tắt quạt điện.
+2.2.4 Khung Điều khiển Tivi (TV Control)
+Khung điều khiển tivi được thiết kế nâng cao hơn nhằm mang lại trải nghiệm thực tế sinh động:
+Nhãn Tivi (tên đối tượng là `tv`): Sử dụng QLabel hiển thị hình ảnh vỏ tivi bezel tĩnh (`:/image/tv.png`).
+Nút bấm điều khiển: Gồm nút bật nguồn ON (`bt_on_2`), nút tắt nguồn OFF (`bt_on_4`), nút tăng kênh CH+ (`CHCONG`), và nút giảm kênh CH- (`CHTRU`). Ban đầu các nút này được xếp trong một `formLayoutWidget` nhưng sau đó sẽ được cấu trúc lại cân đối hơn.
+2.2.5 Khung Giám sát thông số cảm biến
+Thông số môi trường được gom nhóm trực quan trong một khung dọc `verticalLayoutWidget_2` gồm 3 nhãn riêng biệt:
+Nhãn Nhiệt độ (`nhietdo`): Văn bản hiển thị ban đầu 'Nhiệt Độ:', màu đỏ thẫm.
+Nhãn Độ ẩm (`doam`): Văn bản hiển thị ban đầu 'Độ Ẩm:', màu xanh dương.
+Nhãn Ánh sáng (`anhsang`): Văn bản hiển thị ban đầu 'Ánh Sáng:', màu vàng đất.
+2.2.6 Khung hiển thị Biểu đồ
+Phía dưới cùng của màn hình chính là một vùng chứa đồ thị cảm biến. Trong Qt Designer, ta tạo một widget vùng chứa QFrame (đặt tên là `chart_container`). Vùng này sẽ trống trong quá trình thiết kế giao diện tĩnh và sẽ được nhúng đồ thị động bằng code Python sau này.
+--- [BẮT ĐẦU KHUNG HÌNH ẢNH: Hình 5] ---
+-> HƯỚNG DẪN CHỤP ẢNH: Chụp ảnh toàn bộ giao diện sau khi đã thiết kế xong phần tĩnh trên Qt Designer (trước khi biên dịch sang code Python).
+--- [KẾT THÚC KHUNG HÌNH ẢNH: Hình 5] ---
+2.3 Tạo và liên kết tệp tài nguyên hình ảnh (.qrc)
+Để tránh tình trạng mất liên kết hình ảnh khi di chuyển thư mục dự án, Qt Designer sử dụng hệ thống quản lý tài nguyên thông qua tệp cấu hình tài nguyên XML có phần mở rộng `.qrc`. Quy trình thực hiện như sau:
+Bước 1: Tại góc phải bên dưới màn hình Qt Designer, mở cửa sổ 'Resource Browser'.
+Bước 2: Nhấn chọn biểu tượng cây bút chì (Edit Resources) -> Chọn nút tạo mới tệp tài nguyên (New Resource File), lưu với tên `QT_IOT.qrc` vào đúng thư mục làm việc của dự án.
+Bước 3: Tạo một tiền tố (Prefix), ví dụ đặt tên là `image`.
+Bước 4: Nhấn nút 'Add Files' để thêm tất cả các tệp hình ảnh và ảnh động GIF cần dùng bao gồm: tv.png, fan2r.gif, logo_ute.png, denbat.png, dentat.png, kenh1.png, kenh2.gif, kenh3.gif.
+Bước 5: Nhấn OK để lưu lại tệp tài nguyên.
+Bây giờ, khi chèn ảnh vào thuộc tính stylesheet của các QLabel, ta chọn 'Add Resource' thay vì chọn đường dẫn tệp trực tiếp từ máy tính. Đường dẫn tài nguyên sẽ có dạng: `:/image/logo_ute.png`.
+--- [BẮT ĐẦU KHUNG HÌNH ẢNH: Hình 6] ---
+-> HƯỚNG DẪN CHỤP ẢNH: Chụp ảnh cửa sổ Resource Browser trong Qt Designer, hiển thị tệp QT_IOT.qrc với danh sách các tệp ảnh/GIF đã được thêm vào nhóm tiền tố (prefix) 'image'.
+--- [KẾT THÚC KHUNG HÌNH ẢNH: Hình 6] ---
+2.4 Biên dịch file giao diện (.ui) và file tài nguyên (.qrc) sang Python
+Hệ thống PyQt5 chạy mã nguồn Python trực tiếp nên ta cần chuyển đổi các tệp `.ui` và `.qrc` được tạo ra bởi Qt Designer sang định dạng mã nguồn Python `.py`.
+Mở cửa sổ Command Prompt (CMD) hoặc Terminal trong VS Code tại thư mục chứa các tệp thiết kế và thực thi các câu lệnh sau:
+2.4.1 Biên dịch file giao diện .ui sang file .py
+pyuic5 -x QT_IOT1.ui -o QT_IOT1.py
+Lệnh này sẽ tự động phân tích cấu trúc XML trong tệp `QT_IOT1.ui` và sinh ra lớp mã nguồn Python `Ui_MainWindow` trong tệp `QT_IOT1.py` định nghĩa tất cả các widget, tọa độ hình học, phông chữ và bố cục tĩnh.
+2.4.2 Biên dịch file tài nguyên .qrc sang file .py
+pyrcc5 QT_IOT.qrc -o image.py
+Lệnh này sẽ chuyển đổi toàn bộ dữ liệu nhị phân của các bức ảnh, ảnh động GIF thành các chuỗi byte mã hóa trong tệp `image.py`. Khi chạy chương trình, file giao diện `QT_IOT1.py` sẽ thực hiện `import image` để nạp trực tiếp dữ liệu ảnh vào bộ nhớ mà không cần đọc lại từ ổ cứng, giúp ứng dụng hoạt động cực kỳ mượt mà và độc lập.
+--- [BẮT ĐẦU KHUNG HÌNH ẢNH: Hình 7] ---
+-> HƯỚNG DẪN CHỤP ẢNH: Chụp ảnh màn hình cửa sổ dòng lệnh cmd hoặc terminal trong VS Code thực hiện thành công các dòng lệnh biên dịch pyuic5 và pyrcc5, đồng thời hiển thị danh sách file trong thư mục xuất hiện thêm file QT_IOT1.py và image.py.
+--- [KẾT THÚC KHUNG HÌNH ẢNH: Hình 7] ---
+
+CHƯƠNG 3. XÂY DỰNG MÃ NGUỒN VÀ LẬP TRÌNH CHỨC NĂNG HỆ THỐNG
+Sau khi chuẩn bị xong phần giao diện tĩnh và tài nguyên, ta xây dựng tệp logic chính `main.py` để xử lý các sự kiện tương tác của người dùng, giả lập dữ liệu cảm biến và vẽ biểu đồ động.
+3.1 Cấu trúc mã nguồn chính main.py
+Mã nguồn chính sử dụng mô hình lập trình hướng đối tượng. Chúng ta định nghĩa lớp `IoTApp` kế thừa từ `QtWidgets.QMainWindow`. Giao diện tĩnh được nạp thông qua lớp `Ui_MainWindow` từ tệp biên dịch giao diện `QT_IOT1.py`.
+Đoạn mã khởi tạo cơ bản của chương trình:
+import sys
+import random
+from PyQt5 import QtCore, QtGui, QtWidgets
+from PyQt5.QtCore import QTimer, QSize, QRect
+from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
+from matplotlib.figure import Figure
+from QT_IOT1 import Ui_MainWindow
+import image  # Import dữ liệu tài nguyên đã biên dịch
+
+class IoTApp(QtWidgets.QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.ui = Ui_MainWindow()
+        self.ui.setupUi(self)  # Nạp các thành phần giao diện tĩnh
+        self.setWindowTitle("Hệ Thống Điều Khiển & Giám Sát IoT")
+        self.resize(986, 681)
+        # Thiết lập các trạng thái mặc định ban đầu và kết nối tín hiệu...
+        self.connect_signals()
+Khi ứng dụng được khởi chạy, hàm khởi tạo sẽ áp dụng màu nền (background gradient) cho MainWindow, canh chỉnh vị trí tiêu đề trường, logo và thẻ thông tin sinh viên Đồng Gia Lượng.
+--- [BẮT ĐẦU KHUNG HÌNH ẢNH: Hình 8] ---
+-> HƯỚNG DẪN CHỤP ẢNH: Chụp ảnh màn hình giao diện ứng dụng khi vừa khởi chạy (lệnh python main.py). Mọi thiết bị đang ở trạng thái TẮT mặc định, thanh trạng thái hiển thị thông tin sẵn sàng, các cảm biến bắt đầu chạy giả lập và biểu đồ vẽ điểm dữ liệu đầu tiên.
+--- [KẾT THÚC KHUNG HÌNH ẢNH: Hình 8] ---
+3.2 Lập trình logic điều khiển thiết bị (Đèn, Quạt, TV)
+Khi người dùng nhấn các nút ON/OFF tương ứng trên giao diện, ứng dụng sẽ phản hồi bằng cách đổi trạng thái hiển thị của thiết bị và cập nhật thanh trạng thái.
+3.2.1 Xử lý sự kiện nhấn nút và đổi màu nút động (CSS stylesheet)
+Để giao diện trông hiện đại và có tính phản hồi cao, ta viết hàm `update_button_colors` để tự động đổi màu viền và màu nền của các nút ON/OFF tùy thuộc vào trạng thái bật tắt thực tế của thiết bị:
+Nút của thiết bị ở trạng thái ON: Nút ON có nền màu xanh lá cây đậm (Emerald `#10b981`), chữ trắng; nút OFF có nền xám Slate nhẹ.
+Nút của thiết bị ở trạng thái OFF: Nút ON có nền xám Slate nhẹ; nút OFF có nền màu đỏ nổi bật (Red `#ef4444`), chữ trắng.
+Ví dụ mã nguồn thiết lập kiểu nút bấm bằng CSS stylesheet trong Python:
+active_on_style = """
+    QPushButton {
+        background-color: #10b981; color: white; border-radius: 6px;
+        border: 1px solid #059669; font-family: 'Times New Roman'; font-size: 11pt; font-weight: bold;
+    }
+    QPushButton:hover { background-color: #059669; }
+"""
+active_off_style = """
+    QPushButton {
+        background-color: #ef4444; color: white; border-radius: 6px;
+        border: 1px solid #dc2626; font-family: 'Times New Roman'; font-size: 11pt; font-weight: bold;
+    }
+    QPushButton:hover { background-color: #dc2626; }
+"""
+3.2.2 Logic điều khiển Đèn (Lamp Control)
+Hàm `set_light_state(self, state)` nhận giá trị `True` hoặc `False` khi nhấn nút ON hoặc OFF để cập nhật nhãn hình ảnh của Đèn tương ứng:
+def set_light_state(self, state):
+    self.light_state = state
+    self.update_button_colors("light", state)
+    if state:
+        self.ui.den.setStyleSheet("image: url(:/image/denbat.png); background: transparent; border: none;")
+    else:
+        self.ui.den.setStyleSheet("image: url(:/image/dentat.png); background: transparent; border: none;")
+    self.statusBar().showMessage(f"Đèn: Đang BẬT...")
+--- [BẮT ĐẦU KHUNG HÌNH ẢNH: Hình 9] ---
+-> HƯỚNG DẪN CHỤP ẢNH: Chụp ảnh màn hình giao diện ứng dụng khi click nút ON của Đèn. Nhãn đèn hiển thị bóng đèn bật sáng màu vàng, nút ON đổi sang màu xanh lá cây đậm, cường độ ánh sáng tăng vọt và đồ thị ánh sáng dốc thẳng lên.
+--- [KẾT THÚC KHUNG HÌNH ẢNH: Hình 9] ---
+3.2.3 Logic điều khiển Quạt dùng ảnh động GIF (QMovie)
+Để mô phỏng chuyển động của quạt máy, ứng dụng sử dụng lớp `QMovie` để hiển thị ảnh GIF động quay liên tục khi quạt được bật:
+# Khởi tạo QMovie trong hàm khởi dựng __init__
+self.movie_fan = QtGui.QMovie(":/image/fan2r.gif")
+self.movie_fan.setScaledSize(QSize(171, 171))
+
+def set_fan_state(self, state):
+    self.fan_state = state
+    self.update_button_colors("fan", state)
+    if state:
+        self.ui.fan.setMovie(self.movie_fan)
+        self.movie_fan.start()  # Khởi chạy hoạt ảnh cánh quạt quay
+    else:
+        self.movie_fan.stop()   # Dừng hoạt ảnh
+        self.ui.fan.setMovie(None)  # Giải phóng hoạt ảnh
+        self.ui.fan.setStyleSheet("image: url(:/image/fan2r.gif); background: transparent; border: none;")
+--- [BẮT ĐẦU KHUNG HÌNH ẢNH: Hình 10] ---
+-> HƯỚNG DẪN CHỤP ẢNH: Chụp ảnh màn hình giao diện khi click nút ON của Quạt. Cánh quạt trên nhãn 'fan' quay liên tục sinh động (ảnh động GIF hoạt động), nút ON quạt sáng màu xanh lá.
+--- [KẾT THÚC KHUNG HÌNH ẢNH: Hình 10] ---
+3.2.4 Logic điều khiển Tivi nâng cao với màn hình lớp phủ và chuyển kênh
+Nhãn `tv` hiển thị vỏ tivi bezel rỗng. Chúng ta tạo một đối tượng nhãn mới `tv_screen` nằm đè bên trên màn hình tivi bằng code Python:
+self.tv_screen = QtWidgets.QLabel(self.ui.tv)  # Đặt tv_screen làm con của ui.tv
+self.tv_screen.setGeometry(QRect(25, 27, 160, 94))  # Tọa độ khớp khung màn hình
+self.tv_screen.setScaledContents(True)
+self.tv_screen.hide()  # Mặc định ẩn đi để lộ màn hình tivi đen khi chưa bật
+Danh sách kênh truyền hình được cấu hình gồm cả hình ảnh tĩnh và GIF động quay vòng:
+self.tv_channels = [
+    {"type": "image", "path": ":/image/kenh1.png"},  # Ảnh tĩnh phong cảnh
+    {"type": "gif", "path": ":/image/kenh2.gif"},   # GIF động sóng nước
+    {"type": "gif", "path": ":/image/kenh3.gif"}    # GIF động hoạt hình
+]
+Hàm cập nhật nội dung màn hình Tivi dựa trên chỉ mục kênh và bật tắt trạng thái tivi:
+def update_tv_display(self):
+    if not self.tv_state:
+        if hasattr(self, 'movie_tv'): self.movie_tv.stop()
+        self.tv_screen.hide()
+        self.ui.CHCONG.setEnabled(False)
+        self.ui.CHTRU.setEnabled(False)
+    else:
+        self.tv_screen.show()
+        self.ui.CHCONG.setEnabled(True)
+        self.ui.CHTRU.setEnabled(True)
+        channel = self.tv_channels[self.current_channel_index]
+        if channel["type"] == "gif":
+            self.movie_tv = QtGui.QMovie(channel["path"])
+            self.movie_tv.setScaledSize(QSize(160, 94))
+            self.tv_screen.setMovie(self.movie_tv)
+            self.movie_tv.start()
+        else:
+            if hasattr(self, 'movie_tv'): self.movie_tv.stop()
+            self.tv_screen.setPixmap(QtGui.QPixmap(channel["path"]))
+--- [BẮT ĐẦU KHUNG HÌNH ẢNH: Hình 11] ---
+-> HƯỚNG DẪN CHỤP ẢNH: Chụp ảnh màn hình giao diện khi click bật TV (ON). Màn hình tivi sáng lên phát các kênh hình ảnh/GIF động, các nút CH+ và CH- sáng lên cho phép click đổi kênh truyền hình.
+--- [KẾT THÚC KHUNG HÌNH ẢNH: Hình 11] ---
+3.3 Lập trình giả lập cảm biến và hiển thị biểu đồ thời gian thực
+Hệ thống tự động hóa việc thu thập thông số môi trường bằng cách giả lập giá trị cảm biến và hiển thị trực quan dưới dạng biểu đồ đường liên tục.
+3.3.1 Tạo chu kỳ cập nhật tự động bằng QTimer
+Ta khởi tạo một bộ định thời `QTimer` chạy liên tục, kích hoạt hàm cập nhật sau mỗi 2000 mili giây (2 giây):
+self.timer = QTimer()
+self.timer.timeout.connect(self.update_sensors_and_chart)
+self.timer.start(2000)  # Chu kỳ 2 giây
+3.3.2 Logic liên kết thông số cảm biến thực tế
+Nhiệt độ và độ ẩm được giả lập ngẫu nhiên quanh ngưỡng phòng thực tế (Nhiệt độ: 25.0 - 34.0 độ C, Độ ẩm: 45% - 75%). Đặc biệt, giá trị Ánh sáng (Lux) được lập trình liên kết trực tiếp với trạng thái Đèn:
+Khi Đèn đang BẬT: Ánh sáng giả lập ở mức rất cao, từ 550 đến 800 Lux.
+Khi Đèn đang TẮT: Ánh sáng giả lập ở mức thấp của phòng tối, từ 60 đến 150 Lux.
+Đoạn mã cập nhật thông số và đẩy giá trị mới vào mảng lịch sử (giữ lại tối đa 10 điểm dữ liệu):
+current_temp = round(random.uniform(25.0, 34.0), 1)
+current_humi = round(random.uniform(45.0, 75.0), 1)
+current_light = random.randint(550, 800) if self.light_state else random.randint(60, 150)
+
+self.ui.nhietdo.setText(f"Nhiệt Độ: {current_temp} °C")
+self.ui.doam.setText(f"Độ Ẩm: {current_humi} %")
+self.ui.anhsang.setText(f"Ánh Sáng: {current_light} Lux")
+
+self.temp_history.append(current_temp); self.temp_history.pop(0)
+self.humi_history.append(current_humi); self.humi_history.pop(0)
+self.light_history.append(current_light); self.light_history.pop(0)
+3.3.3 Vẽ đồ thị trực quan bằng Matplotlib Subplots
+Chúng ta nhúng duy nhất một khung hình Matplotlib lớn `Figure(figsize=(9.4, 1.9), dpi=100)` vào layout `chart_layout` của `chart_container`. Khung hình này chứa 3 biểu đồ con song song dạng lưới (1 dòng, 3 cột):
+Trục đồ thị 1 (`ax_temp`): Vẽ nhiệt độ, đường màu đỏ `#ff4757`, có dấu tròn biểu diễn điểm dữ liệu.
+Trục đồ thị 2 (`ax_humi`): Vẽ độ ẩm, đường màu xanh dương `#2e86de`, dấu tròn.
+Trục đồ thị 3 (`ax_light`): Vẽ cường độ ánh sáng, đường màu vàng cam `#ffa502`, dấu tròn.
+Các biểu đồ con được định dạng nền nhạt `#f8fafc`, bật lưới đứt đoạn màu xám nhạt `#e2e8f0` và sử dụng phông chữ Times New Roman đồng bộ cỡ chữ 8pt-9pt. Mỗi khi có dữ liệu mới, các biểu đồ con được gọi `.clear()` để làm sạch trước khi vẽ mới và dùng lệnh `.tight_layout()` để các biểu đồ tự động co giãn vừa vặn, không đè chồng lên nhau.
+--- [BẮT ĐẦU KHUNG HÌNH ẢNH: Hình 12] ---
+-> HƯỚNG DẪN CHỤP ẢNH: Chụp ảnh màn hình khu vực hiển thị 3 đồ thị ở góc dưới giao diện sau khi ứng dụng đã chạy ổn định khoảng 20-30 giây để thấy rõ xu hướng biểu đồ thay đổi theo thời gian.
+--- [KẾT THÚC KHUNG HÌNH ẢNH: Hình 12] ---
+3.4 Cải tiến bố cục giao diện và trải nghiệm người dùng
+Trong file `.ui` gốc, các nút bấm của TV được sắp xếp theo kiểu `QFormLayout` không cân đối. Trong hàm khởi tạo, mã nguồn đã lấy các nút ra khỏi layout cũ, xóa layout cũ và tạo mới một layout lưới `QGridLayout` cân đối, chia đều tỷ lệ chiều rộng cột thành 50%-50% giúp các nút ON/OFF/CH+/CH- hiển thị đối xứng hoàn hảo.
+Đoạn mã cấu trúc lại layout của TV bằng code Python động:
+self.ui.formLayout.removeWidget(self.ui.bt_on_2)
+self.ui.formLayout.removeWidget(self.ui.bt_on_4)
+self.ui.formLayout.removeWidget(self.ui.CHCONG)
+self.ui.formLayout.removeWidget(self.ui.CHTRU)
+from PyQt5 import sip
+sip.delete(self.ui.formLayout) # Xóa layout cũ
+self.tv_button_layout = QtWidgets.QGridLayout(self.ui.formLayoutWidget)
+self.tv_button_layout.addWidget(self.ui.bt_on_2, 0, 0)
+self.tv_button_layout.addWidget(self.ui.bt_on_4, 0, 1)
+self.tv_button_layout.addWidget(self.ui.CHCONG, 1, 0)
+self.tv_button_layout.addWidget(self.ui.CHTRU, 1, 1)
+Ngoài ra, Status Bar ở dưới cùng cửa sổ tự động hiển thị thông báo cập nhật thiết bị trực quan khi có bất cứ sự thay đổi trạng thái nào, giúp tối ưu trải nghiệm sử dụng phần mềm.
+--- [BẮT ĐẦU KHUNG HÌNH ẢNH: Hình 13] ---
+-> HƯỚNG DẪN CHỤP ẢNH: Chụp ảnh màn hình toàn bộ giao diện phần mềm lúc tắt hết tất cả các thiết bị. Xem xét trạng thái nút TV CH+/CH- bị mờ đi (disabled) và thông báo trên thanh trạng thái cập nhật tắt hoàn toàn.
+--- [KẾT THÚC KHUNG HÌNH ẢNH: Hình 13] ---
